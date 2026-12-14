@@ -159,15 +159,19 @@
       <div>
         <p class="eyebrow coral">Secure checkout</p><h2>Delivery details</h2>
         <div class="form-grid">
-          <label>Full name<input type="text" placeholder="Meera Sharma"></label>
-          <label>Phone<input type="tel" placeholder="+91 98765 43210"></label>
-          <label class="wide">Address<input type="text" placeholder="Flat, building, street"></label>
-          <label>City<input type="text" placeholder="Mumbai"></label>
-          <label>PIN code<input type="text" placeholder="400001"></label>
+          <label>Full name<input id="customerName" type="text" placeholder="Meera Sharma" required></label>
+          <label>Phone<input id="customerPhone" type="tel" placeholder="+91 98765 43210" required></label>
+          <label>Email<input id="customerEmail" type="email" placeholder="you@example.com"></label>
+          <label>PIN code<input id="customerPincode" type="text" placeholder="400001" required></label>
+          <label class="wide">Delivery address<textarea id="customerAddress" rows="3" placeholder="Flat, building, street, city" required></textarea></label>
         </div>
-        <h3>Payment</h3>
-        <div class="payment-options"><label><input type="radio" name="payment" checked> UPI</label><label><input type="radio" name="payment"> Card</label><label><input type="radio" name="payment"> COD</label></div>
-        <button class="primary-button" id="placeOrder">Place order</button>
+        <h3>Payment QR</h3>
+        <div class="payment-qr-box" id="paymentQrBox">
+          <img id="paymentQr" alt="Payment QR" hidden>
+          <p id="paymentQrMissing">QR will appear here before payment.</p>
+        </div>
+        <label class="proof-upload">Upload payment screenshot<input id="paymentProof" type="file" accept="image/*"></label>
+        <button class="primary-button" id="placeOrder">Confirm &amp; send order</button>
       </div>
       <aside class="order-summary"><h3>Order summary</h3><div id="checkoutItems"></div><div class="summary-total"><span>Total</span><strong id="checkoutTotal">₹0</strong></div></aside>
     </div>
@@ -179,8 +183,14 @@
 
   <dialog class="admin-modal" id="adminModal">
     <button class="modal-close" id="closeAdmin">&times;</button>
-    <aside class="admin-sidebar"><strong>HAMPRR</strong><button class="active">Dashboard</button><button>Products</button><button>Orders</button><button>Customers</button><button>Inventory</button><button>Sales reports</button></aside>
-    <div class="admin-main"><p class="eyebrow coral">Admin panel</p><h2>Today at a glance</h2><div class="admin-stats"><div><span>Revenue</span><strong>₹84,320</strong><small>+12.4%</small></div><div><span>Orders</span><strong>128</strong><small>+8 today</small></div><div><span>Customers</span><strong>2,406</strong><small>+34 today</small></div></div></div>
+    <aside class="admin-sidebar"><strong>HAMPRR</strong><button class="active" data-admin-tab="dashboard">Dashboard</button><button data-admin-tab="products">Products</button><button data-admin-tab="orders">Orders</button><button data-admin-tab="customers">Customers</button><button data-admin-tab="qr">Payment QR</button></aside>
+    <div class="admin-main">
+      <section class="admin-panel active" id="admin-dashboard"><p class="eyebrow coral">Admin panel</p><h2>Today at a glance</h2><div class="admin-stats"><div><span>Revenue</span><strong id="adminRevenue">₹0</strong><small>Confirmed payments</small></div><div><span>Orders</span><strong id="adminOrderCount">0</strong><small>New orders</small></div><div><span>Customers</span><strong id="adminCustomerCount">0</strong><small>Customer records</small></div></div></section>
+      <section class="admin-panel" id="admin-products"><p class="eyebrow coral">Product management</p><h2>Add a gift</h2><div class="form-grid"><label>Product name<input id="newProductName" type="text" placeholder="Birthday Bliss Hamper"></label><label>Price<input id="newProductPrice" type="number" placeholder="1899"></label><label class="wide">Description<textarea id="newProductDescription" rows="3" placeholder="What is included?"></textarea></label><label>Category<select id="newProductCategory"><option value="birthday">Birthday</option><option value="beauty">Beauty</option><option value="couple">Couple</option><option value="custom">Customised</option></select></label><label>Photo<input id="newProductImage" type="file" accept="image/*"></label></div><button class="primary-button" id="addProductButton">Add product</button></section>
+      <section class="admin-panel" id="admin-orders"><p class="eyebrow coral">Customer orders</p><h2>Order details</h2><div class="admin-table" id="adminOrders"><p>No orders yet.</p></div></section>
+      <section class="admin-panel" id="admin-customers"><p class="eyebrow coral">Customer details</p><h2>Customers</h2><div class="admin-table" id="adminCustomers"><p>No customer records yet.</p></div></section>
+      <section class="admin-panel" id="admin-qr"><p class="eyebrow coral">Payment settings</p><h2>Payment QR</h2><label>QR image URL<input id="qrUrl" type="url" placeholder="https://example.com/payment-qr.png"></label><label class="proof-upload">Or upload QR image<input id="qrFile" type="file" accept="image/*"></label><button class="primary-button" id="saveQrButton">Save payment QR</button></section>
+    </div>
   </dialog>
   <script src="script.js"></script>
 </body>
