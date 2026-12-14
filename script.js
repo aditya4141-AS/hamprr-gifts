@@ -1,7 +1,7 @@
 const SUPABASE_URL = "https://jcgnyxwkjrvvwxitklsw.supabase.co";
 const SUPABASE_PUBLISHABLE_KEY = "sb_publishable_2v8ZSGXU0kpC2Bmot6xTBA_D8RqqQWL";
 const ADMIN_EMAIL = "trendora4441@gmail.com";
-const supabase = window.supabase?.createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY);
+const hamprrClient = window.supabase?.createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY);
 
 let products = JSON.parse(localStorage.getItem("hamprrProducts") || "null") || [
   { id: 1, name: "The Birthday Bliss", category: "birthday", price: 1899, label: "Bestseller", image: "https://images.unsplash.com/photo-1513885535751-8b9238bd345a?auto=format&fit=crop&w=900&q=85", description: "A joyful celebration box with gourmet bites, a scented candle, a keepsake card and birthday surprises." },
@@ -173,8 +173,8 @@ document.getElementById("placeOrder").addEventListener("click", () => {
   };
   orders.unshift(order);
   localStorage.setItem("hamprrOrders", JSON.stringify(orders));
-  if (supabase) {
-    supabase.from("orders").insert({
+  if (hamprrClient) {
+    hamprrClient.from("orders").insert({
       id: order.id,
       customer_name: order.name,
       phone: order.phone,
@@ -191,11 +191,11 @@ document.getElementById("placeOrder").addEventListener("click", () => {
   updateAdmin();
 
   async function openAdminLogin() {
-    if (!supabase) {
+    if (!hamprrClient) {
       alert("Secure admin service is unavailable.");
       return;
     }
-    const { data } = await supabase.auth.getSession();
+    const { data } = await hamprrClient.auth.getSession();
     const sessionEmail = data?.session?.user?.email?.toLowerCase();
     if (sessionEmail === ADMIN_EMAIL) {
       await loadSecureAdminData();
@@ -208,8 +208,8 @@ document.getElementById("placeOrder").addEventListener("click", () => {
   }
 
   async function loadSecureAdminData() {
-    if (!supabase) return;
-    const { data: secureOrders, error } = await supabase
+    if (!hamprrClient) return;
+    const { data: secureOrders, error } = await hamprrClient
       .from("orders")
       .select("*")
       .order("created_at", { ascending: false });
@@ -232,7 +232,7 @@ document.getElementById("placeOrder").addEventListener("click", () => {
   }
 
   document.getElementById("adminLoginButton").addEventListener("click", async () => {
-    if (!supabase) {
+    if (!hamprrClient) {
       alert("Secure admin service is unavailable.");
       return;
     }
@@ -242,13 +242,13 @@ document.getElementById("placeOrder").addEventListener("click", () => {
       alert("Enter your admin email and password.");
       return;
     }
-    const { data, error } = await supabase.auth.signInWithPassword({ email, password });
+    const { data, error } = await hamprrClient.auth.signInWithPassword({ email, password });
     if (error) {
       alert("Login failed. Check your credentials.");
       return;
     }
     if (data.user?.email?.toLowerCase() !== ADMIN_EMAIL) {
-      await supabase.auth.signOut();
+      await hamprrClient.auth.signOut();
       alert("This account is not authorized for the HAMPRR admin panel.");
       return;
     }
@@ -258,16 +258,16 @@ document.getElementById("placeOrder").addEventListener("click", () => {
   });
 
   document.getElementById("accountModal").addEventListener("close", async () => {
-    if (!supabase) return;
-    const { data } = await supabase.auth.getSession();
+    if (!hamprrClient) return;
+    const { data } = await hamprrClient.auth.getSession();
     if (data?.session?.user?.email?.toLowerCase() !== ADMIN_EMAIL) {
       document.getElementById("adminPassword").value = "";
     }
   });
 
   async function loadPublicProducts() {
-    if (!supabase) return;
-    const { data, error } = await supabase
+    if (!hamprrClient) return;
+    const { data, error } = await hamprrClient
       .from("products")
       .select("*")
       .order("created_at", { ascending: false });
@@ -359,8 +359,8 @@ document.getElementById("addProductButton").addEventListener("click", () => {
       description
     });
     localStorage.setItem("hamprrProducts", JSON.stringify(products));
-    if (supabase) {
-      supabase.from("products").insert({
+    if (hamprrClient) {
+      hamprrClient.from("products").insert({
         name,
         price,
         label: "New",
