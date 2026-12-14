@@ -1,0 +1,187 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>HAMPRR — Gifts made personal</title>
+  <meta name="description" content="Thoughtfully curated hampers and personalised gifts for every celebration.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@600;700;800&family=Playfair+Display:ital,wght@0,600;1,600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div class="announcement">
+    <p>Free delivery across India on orders above ₹1,499</p>
+    <button type="button" aria-label="Close announcement">&times;</button>
+  </div>
+
+  <header class="header" id="header">
+    <button class="icon-button menu-button" id="menuButton" aria-label="Open menu">
+      <span></span><span></span><span></span>
+    </button>
+    <a class="brand" href="#home" aria-label="HAMPRR home">
+      <span class="brand-mark">H</span>
+      <span>HAMPRR</span>
+    </a>
+    <nav class="nav" id="mainNav" aria-label="Main navigation">
+      <a class="active" href="#home">Home</a>
+      <a href="#shop">Shop</a>
+      <a href="#occasions">Occasions</a>
+      <a href="#gifts">Gift finder</a>
+      <a href="#about">About</a>
+    </nav>
+    <div class="header-actions">
+      <button class="icon-button" id="accountButton" aria-label="Account">
+        <svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c.7-4.2 3.3-6.3 8-6.3S19.3 16.8 20 21"/></svg>
+      </button>
+      <button class="icon-button cart-button" id="cartButton" aria-label="Shopping cart">
+        <svg viewBox="0 0 24 24"><path d="M3 4h2l2.4 11.2a2 2 0 0 0 2 1.6h7.8a2 2 0 0 0 2-1.6L21 8H7"/><circle cx="10" cy="20" r="1"/><circle cx="18" cy="20" r="1"/></svg>
+        <span class="cart-count" id="cartCount">0</span>
+      </button>
+    </div>
+  </header>
+
+  <main>
+    <section class="hero" id="home">
+      <div class="hero-content">
+        <p class="eyebrow">Thoughtfully curated. Beautifully packed.</p>
+        <h1>Gifts that feel<br><em>just for them.</em></h1>
+        <p class="hero-copy">Discover hampers filled with little moments of joy, handcrafted for every person and every occasion.</p>
+        <a class="primary-button" href="#shop">Explore the collection <span>→</span></a>
+      </div>
+      <div class="hero-art" aria-label="Premium gift hamper">
+        <img src="https://images.unsplash.com/photo-1549465220-1a8b9238cd48?auto=format&fit=crop&w=1200&q=88" alt="Curated gift hamper with ribbon">
+        <div class="hero-note"><span>Handpicked</span><strong>for every story</strong></div>
+      </div>
+    </section>
+
+    <section class="trust-strip" aria-label="Store benefits">
+      <div><span class="trust-icon">◇</span><p><strong>Curated with care</strong><small>Unique & meaningful</small></p></div>
+      <div><span class="trust-icon">♧</span><p><strong>Personal touches</strong><small>Custom cards & names</small></p></div>
+      <div><span class="trust-icon">□</span><p><strong>Premium packaging</strong><small>Ready to delight</small></p></div>
+      <div><span class="trust-icon">↗</span><p><strong>Pan-India delivery</strong><small>Safe & on time</small></p></div>
+    </section>
+
+    <section class="section" id="shop">
+      <div class="section-heading">
+        <div>
+          <p class="eyebrow coral">Our favourites</p>
+          <h2>Best sellers</h2>
+        </div>
+        <a class="text-link" href="#occasions">View all <span>→</span></a>
+      </div>
+      <div class="category-pills" role="tablist" aria-label="Product categories">
+        <button class="pill active" data-category="all" role="tab">All gifts</button>
+        <button class="pill" data-category="birthday" role="tab">Birthday</button>
+        <button class="pill" data-category="beauty" role="tab">Beauty</button>
+        <button class="pill" data-category="couple" role="tab">Couple</button>
+        <button class="pill" data-category="custom" role="tab">Customised</button>
+      </div>
+      <div class="product-grid" id="productGrid"></div>
+    </section>
+
+    <section class="occasion-section" id="occasions">
+      <div class="section-heading">
+        <div>
+          <p class="eyebrow coral">Find their perfect gift</p>
+          <h2>Shop by occasion</h2>
+        </div>
+      </div>
+      <div class="occasion-grid">
+        <button class="occasion-card peach" data-category="birthday"><span>01</span><div class="occasion-illustration birthday-art">🎂</div><h3>Birthdays</h3><p>Make their day extra special</p><b>Explore →</b></button>
+        <button class="occasion-card lavender" data-category="couple"><span>02</span><div class="occasion-illustration couple-art">♡</div><h3>Anniversaries</h3><p>Celebrate your kind of love</p><b>Explore →</b></button>
+        <button class="occasion-card sage" data-category="beauty"><span>03</span><div class="occasion-illustration beauty-art">✦</div><h3>Self-care</h3><p>A little care, beautifully packed</p><b>Explore →</b></button>
+        <button class="occasion-card rose" data-category="custom"><span>04</span><div class="occasion-illustration custom-art">★</div><h3>Just because</h3><p>Because no reason is needed</p><b>Explore →</b></button>
+      </div>
+    </section>
+
+    <section class="gift-finder" id="gifts">
+      <div class="finder-copy">
+        <p class="eyebrow">Still deciding?</p>
+        <h2>We’ll help you find the <em>perfect gift.</em></h2>
+      </div>
+      <div class="finder-steps">
+        <button data-category="birthday"><span>1</span><strong>Who are you gifting?</strong><small>Choose a person</small></button>
+        <button data-category="couple"><span>2</span><strong>What’s the occasion?</strong><small>Pick a celebration</small></button>
+        <button data-category="custom"><span>3</span><strong>Set your budget</strong><small>Find the right fit</small></button>
+      </div>
+    </section>
+
+    <section class="reviews" id="about">
+      <p class="eyebrow coral">Customer love</p>
+      <h2>Little words, <em>big feelings.</em></h2>
+      <div class="review-card">
+        <div class="stars">★★★★★</div>
+        <blockquote>“The packaging was so beautiful, and the personalised card made it incredibly special. She couldn’t stop smiling!”</blockquote>
+        <p><strong>Meera S.</strong><span>Verified buyer</span></p>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <a class="brand footer-brand" href="#home"><span class="brand-mark">H</span><span>HAMPRR</span></a>
+    <p>Gifts that feel personal.</p>
+    <div class="footer-links"><a href="#shop">Shop</a><a href="#account">Account</a><a href="https://www.instagram.com/hamprr_gifts/?utm_source=qr" target="_blank" rel="noopener noreferrer">Instagram</a><a href="#admin">Admin</a></div>
+  </footer>
+
+  <aside class="cart-drawer" id="cartDrawer" aria-hidden="true">
+    <div class="drawer-header"><h2>Your hamper</h2><button id="closeCart" aria-label="Close cart">&times;</button></div>
+    <div class="cart-items" id="cartItems"><p class="empty-cart">Your hamper is waiting to be filled.</p></div>
+    <div class="cart-footer" id="cartFooter">
+      <div><span>Subtotal</span><strong id="cartSubtotal">₹0</strong></div>
+      <button class="primary-button" id="checkoutButton">Continue to checkout</button>
+    </div>
+  </aside>
+  <div class="overlay" id="overlay"></div>
+
+  <dialog class="product-modal" id="productModal">
+    <button class="modal-close" id="closeModal">&times;</button>
+    <div id="modalContent"></div>
+  </dialog>
+
+  <dialog class="account-modal" id="accountModal">
+    <button class="modal-close" id="closeAccount">&times;</button>
+    <div class="account-tabs"><button class="active" data-account-tab="login">Login</button><button data-account-tab="orders">My orders</button><button data-account-tab="tracking">Tracking</button></div>
+    <div class="account-panel active" id="login">
+      <h2>Welcome back</h2>
+      <label>Email address<input type="email" placeholder="you@example.com"></label>
+      <label>Password<input type="password" placeholder="••••••••"></label>
+      <button class="primary-button">Login</button>
+    </div>
+    <div class="account-panel" id="orders"><h2>My orders</h2><p>No orders yet. Your first gift story starts here.</p></div>
+    <div class="account-panel" id="tracking"><h2>Track your order</h2><label>Order number<input type="text" placeholder="HAM-10482"></label><button class="primary-button">Track order</button></div>
+  </dialog>
+
+  <dialog class="checkout-modal" id="checkoutModal">
+    <button class="modal-close" id="closeCheckout">&times;</button>
+    <div class="checkout-layout">
+      <div>
+        <p class="eyebrow coral">Secure checkout</p><h2>Delivery details</h2>
+        <div class="form-grid">
+          <label>Full name<input type="text" placeholder="Meera Sharma"></label>
+          <label>Phone<input type="tel" placeholder="+91 98765 43210"></label>
+          <label class="wide">Address<input type="text" placeholder="Flat, building, street"></label>
+          <label>City<input type="text" placeholder="Mumbai"></label>
+          <label>PIN code<input type="text" placeholder="400001"></label>
+        </div>
+        <h3>Payment</h3>
+        <div class="payment-options"><label><input type="radio" name="payment" checked> UPI</label><label><input type="radio" name="payment"> Card</label><label><input type="radio" name="payment"> COD</label></div>
+        <button class="primary-button" id="placeOrder">Place order</button>
+      </div>
+      <aside class="order-summary"><h3>Order summary</h3><div id="checkoutItems"></div><div class="summary-total"><span>Total</span><strong id="checkoutTotal">₹0</strong></div></aside>
+    </div>
+  </dialog>
+
+  <dialog class="success-modal" id="successModal">
+    <div class="success-mark">✓</div><h2>It’s on its way!</h2><p>Your order <strong>#HAM-10482</strong> has been confirmed.</p><button class="primary-button" id="closeSuccess">Back to home</button>
+  </dialog>
+
+  <dialog class="admin-modal" id="adminModal">
+    <button class="modal-close" id="closeAdmin">&times;</button>
+    <aside class="admin-sidebar"><strong>HAMPRR</strong><button class="active">Dashboard</button><button>Products</button><button>Orders</button><button>Customers</button><button>Inventory</button><button>Sales reports</button></aside>
+    <div class="admin-main"><p class="eyebrow coral">Admin panel</p><h2>Today at a glance</h2><div class="admin-stats"><div><span>Revenue</span><strong>₹84,320</strong><small>+12.4%</small></div><div><span>Orders</span><strong>128</strong><small>+8 today</small></div><div><span>Customers</span><strong>2,406</strong><small>+34 today</small></div></div></div>
+  </dialog>
+  <script src="script.js"></script>
+</body>
+</html>
