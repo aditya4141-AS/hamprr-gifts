@@ -315,6 +315,73 @@ document.getElementById("placeOrder").addEventListener("click", () => {
     document.getElementById("adminModal").showModal();
   });
 
+  async function openAdminLogin() {
+    if (!hamprrClient) {
+      alert("Secure admin service is unavailable.");
+      return;
+    }
+    const { data } = await hamprrClient.auth.getSession();
+    const sessionEmail = data?.session?.user?.email?.toLowerCase();
+    if (sessionEmail === ADMIN_EMAIL) {
+      await loadSecureAdminData();
+      document.getElementById("adminModal").showModal();
+      return;
+    }
+    document.querySelectorAll(".account-tabs button").forEach(tab => tab.classList.toggle("active", tab.dataset.accountTab === "login"));
+    document.querySelectorAll(".account-panel").forEach(panel => panel.classList.toggle("active", panel.id === "login"));
+    document.getElementById("accountModal").showModal();
+  }
+
+  async function loadSecureAdminData() {
+    if (!hamprrClient) return;
+    const { data: secureOrders, error } = await hamprrClient
+      .from("orders")
+      .select("*")
+      .order("created_at", { ascending: false });
+    if (!error && secureOrders) {
+      orders = secureOrders.map(order => ({
+        id: order.id,
+        date: order.created_at ? new Date(order.created_at).toLocaleString("en-IN") : "",
+        name: order.customer_name,
+        phone: order.phone,
+        email: order.email,
+        address: order.address,
+        pincode: order.pincode,
+        items: order.items || [],
+        subtotal: order.subtotal,
+        status: order.status || "New"
+      }));
+      localStorage.setItem("hamprrOrders", JSON.stringify(orders));
+      updateAdmin();
+    }
+  }
+
+  document.getElementById("adminLoginButton").addEventListener("click", async () => {
+    if (!hamprrClient) {
+      alert("Secure admin service is unavailable.");
+      return;
+    }
+    const email = document.getElementById("adminEmail").value.trim().toLowerCase();
+    const password = document.getElementById("adminPassword").value;
+    if (!email || !password) {
+      alert("Enter your admin email and password.");
+      return;
+    }
+    const { data, error } = await hamprrClient.auth.signInWithPassword({ email, password });
+    if (error) {
+      alert("Login failed. Check your credentials.");
+      return;
+    }
+    if (data.user?.email?.toLowerCase() !== ADMIN_EMAIL) {
+      await hamprrClient.auth.signOut();
+      alert("This account is not authorized for the HAMPRR admin panel.");
+      return;
+    }
+    document.getElementById("accountModal").close();
+    await loadSecureAdminData();
+    document.getElementById("adminModal").showModal();
+  });
+
   document.getElementById("accountModal").addEventListener("close", async () => {
     if (!hamprrClient) return;
     const { data } = await hamprrClient.auth.getSession();
