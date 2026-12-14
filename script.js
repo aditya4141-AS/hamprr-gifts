@@ -435,7 +435,31 @@ document.querySelector(".announcement button").addEventListener("click", () => d
 
 document.querySelector('a[href="#admin"]').addEventListener("click", event => {
   event.preventDefault();
-  openAdminLogin();
+  document.querySelectorAll(".account-tabs button").forEach(tab => tab.classList.toggle("active", tab.dataset.accountTab === "login"));
+  document.querySelectorAll(".account-panel").forEach(panel => panel.classList.toggle("active", panel.id === "login"));
+  const loginButton = document.getElementById("adminLoginButton");
+  loginButton.onclick = async () => {
+    const email = document.getElementById("adminEmail").value.trim().toLowerCase();
+    const password = document.getElementById("adminPassword").value;
+    if (!email || !password) {
+      alert("Enter your admin email and password.");
+      return;
+    }
+    const response = await fetch(`${SUPABASE_URL}/auth/v1/token?grant_type=password`, {
+      method: "POST",
+      headers: { "apikey": SUPABASE_PUBLISHABLE_KEY, "Content-Type": "application/json" },
+      body: JSON.stringify({ email, password })
+    });
+    const auth = await response.json();
+    if (!response.ok || auth.user?.email?.toLowerCase() !== ADMIN_EMAIL) {
+      alert("Login failed or account is not authorized.");
+      return;
+    }
+    localStorage.setItem(hamprrSessionKey, JSON.stringify(auth));
+    document.getElementById("accountModal").close();
+    document.getElementById("adminModal").showModal();
+  };
+  document.getElementById("accountModal").showModal();
 });
 document.getElementById("closeAdmin").addEventListener("click", () => document.getElementById("adminModal").close());
 
