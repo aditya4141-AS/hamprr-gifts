@@ -74,6 +74,7 @@ let products = JSON.parse(localStorage.getItem("hamprrProducts") || "null") || [
 
 let cart = JSON.parse(localStorage.getItem("hamprrCart") || "[]");
 let orders = JSON.parse(localStorage.getItem("hamprrOrders") || "[]");
+let orderQrs = JSON.parse(localStorage.getItem("hamprrOrderQrs") || "{}");
 const productGrid = document.getElementById("productGrid");
 
 function formatPrice(price) {
@@ -479,13 +480,48 @@ function updateAdmin() {
   document.getElementById("adminOrderCount").textContent = orders.length;
   document.getElementById("adminCustomerCount").textContent = uniqueCustomers.size;
   document.getElementById("adminOrders").innerHTML = orders.length ? orders.map(order => `
-    <div class="order-row"><div><strong>${order.id}</strong><p>${order.date}</p><p>${order.name} · ${order.phone}</p><p>${order.email || "No email"}</p><p>${order.address}, ${order.pincode}</p><p>${order.items.map(item => item.name).join(", ")}</p><strong>${formatPrice(order.subtotal)}</strong></div><span>${order.status || "New"}</span></div>
+    <div class="order-row" data-order-id="${order.id}">
+      <div><strong>${order.id}</strong><p>${order.date}</p><p>${order.name} · ${order.phone}</p><p>${order.email || "No email"}</p><p>${order.address}, ${order.pincode}</p><p>${order.items.map(item => item.name).join(", ")}</p><strong>${formatPrice(order.subtotal)}</strong></div>
+      <div class="order-actions">
+        ${orderQrs[order.id] ? `<img src="${orderQrs[order.id]}" alt="Payment QR for ${order.id}">` : "<span>QR not uploaded</span>"}
+        <input type="file" accept="image/*" class="order-qr-file" aria-label="Upload QR for ${order.id}">
+        <button type="button" class="send-order-qr" data-order-id="${order.id}" ${orderQrs[order.id] ? "" : "disabled"}>Send QR via WhatsApp</button>
+      </div>
+    </div>
   `).join("") : "<p>No orders yet.</p>";
   document.getElementById("adminCustomers").innerHTML = uniqueCustomers.size ? [...uniqueCustomers].map(phone => {
     const order = orders.find(item => item.phone === phone);
     return `<div class="order-row"><div><strong>${order.name}</strong><p>${order.phone}</p><p>${order.email || "No email"}</p><p>${order.address}, ${order.pincode}</p></div></div>`;
   }).join("") : "<p>No customer records yet.</p>";
 }
+
+document.getElementById("adminOrders").addEventListener("change", event => {
+  const input = event.target.closest(".order-qr-file");
+  if (!input || !input.files[0]) return;
+  const row = input.closest(".order-row");
+  const orderId = row.dataset.orderId;
+  const reader = new FileReader();
+  reader.onload = () => {
+    orderQrs[orderId] = reader.result;
+    localStorage.setItem("hamprrOrderQrs", JSON.stringify(orderQrs));
+    updateAdmin();
+  };
+  reader.readAsDataURL(input.files[0]);
+});
+
+document.getElementById("adminOrders").addEventListener("click", event => {
+  const button = event.target.closest(".send-order-qr");
+  if (!button) return;
+  const order = orders.find(item => item.id === button.dataset.orderId);
+  if (!order || !orderQrs[order.id]) return;
+  const phone = String(order.phone).replace(/\D/g, "");
+  const normalizedPhone = phone.startsWith("91") ? phone : `91${phone}`;
+  const message = encodeURIComponent(
+    `Hello ${order.name}, your HAMPRR payment QR for order ${order.id} (${formatPrice(order.subtotal)}) is ready. Please complete payment and keep the screenshot for confirmation.`
+  );
+  window.open(`https://wa.me/${normalizedPhone}?text=${message}`, "_blank");
+  window.open(orderQrs[order.id], "_blank");
+});
 
 document.getElementById("addProductButton").addEventListener("click", () => {
   const name = document.getElementById("newProductName").value.trim();
