@@ -1,3 +1,8 @@
+const SUPABASE_URL = "https://jcgnyxwkjrvvwxitklsw.supabase.co";
+const SUPABASE_PUBLISHABLE_KEY = "sb_publishable_2v8ZSGXU0kpC2Bmot6xTBA_D8RqqQWL";
+const ADMIN_EMAIL = "trendora4441@gmail.com";
+const supabase = window.supabase?.createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY);
+
 let products = JSON.parse(localStorage.getItem("hamprrProducts") || "null") || [
   { id: 1, name: "The Birthday Bliss", category: "birthday", price: 1899, label: "Bestseller", image: "https://images.unsplash.com/photo-1513885535751-8b9238bd345a?auto=format&fit=crop&w=900&q=85", description: "A joyful celebration box with gourmet bites, a scented candle, a keepsake card and birthday surprises." },
   { id: 2, name: "Self Care Sunday", category: "beauty", price: 1499, label: "New", image: "https://images.unsplash.com/photo-1608248597279-f99d160bfcbc?auto=format&fit=crop&w=900&q=85", description: "Slow down with botanical skincare, calming tea, a soy candle and soft little comforts." },
@@ -168,7 +173,119 @@ document.getElementById("placeOrder").addEventListener("click", () => {
   };
   orders.unshift(order);
   localStorage.setItem("hamprrOrders", JSON.stringify(orders));
+  if (supabase) {
+    supabase.from("orders").insert({
+      id: order.id,
+      customer_name: order.name,
+      phone: order.phone,
+      email: order.email,
+      address: order.address,
+      pincode: order.pincode,
+      items: order.items,
+      subtotal: order.subtotal,
+      status: "New"
+    }).then(({ error }) => {
+      if (error) console.error("Could not save order:", error.message);
+    });
+  }
   updateAdmin();
+
+  async function openAdminLogin() {
+    if (!supabase) {
+      alert("Secure admin service is unavailable.");
+      return;
+    }
+    const { data } = await supabase.auth.getSession();
+    const sessionEmail = data?.session?.user?.email?.toLowerCase();
+    if (sessionEmail === ADMIN_EMAIL) {
+      await loadSecureAdminData();
+      document.getElementById("adminModal").showModal();
+      return;
+    }
+    document.querySelectorAll(".account-tabs button").forEach(tab => tab.classList.toggle("active", tab.dataset.accountTab === "login"));
+    document.querySelectorAll(".account-panel").forEach(panel => panel.classList.toggle("active", panel.id === "login"));
+    document.getElementById("accountModal").showModal();
+  }
+
+  async function loadSecureAdminData() {
+    if (!supabase) return;
+    const { data: secureOrders, error } = await supabase
+      .from("orders")
+      .select("*")
+      .order("created_at", { ascending: false });
+    if (!error && secureOrders) {
+      orders = secureOrders.map(order => ({
+        id: order.id,
+        date: order.created_at ? new Date(order.created_at).toLocaleString("en-IN") : "",
+        name: order.customer_name,
+        phone: order.phone,
+        email: order.email,
+        address: order.address,
+        pincode: order.pincode,
+        items: order.items || [],
+        subtotal: order.subtotal,
+        status: order.status || "New"
+      }));
+      localStorage.setItem("hamprrOrders", JSON.stringify(orders));
+      updateAdmin();
+    }
+  }
+
+  document.getElementById("adminLoginButton").addEventListener("click", async () => {
+    if (!supabase) {
+      alert("Secure admin service is unavailable.");
+      return;
+    }
+    const email = document.getElementById("adminEmail").value.trim().toLowerCase();
+    const password = document.getElementById("adminPassword").value;
+    if (!email || !password) {
+      alert("Enter your admin email and password.");
+      return;
+    }
+    const { data, error } = await supabase.auth.signInWithPassword({ email, password });
+    if (error) {
+      alert("Login failed. Check your credentials.");
+      return;
+    }
+    if (data.user?.email?.toLowerCase() !== ADMIN_EMAIL) {
+      await supabase.auth.signOut();
+      alert("This account is not authorized for the HAMPRR admin panel.");
+      return;
+    }
+    document.getElementById("accountModal").close();
+    await loadSecureAdminData();
+    document.getElementById("adminModal").showModal();
+  });
+
+  document.getElementById("accountModal").addEventListener("close", async () => {
+    if (!supabase) return;
+    const { data } = await supabase.auth.getSession();
+    if (data?.session?.user?.email?.toLowerCase() !== ADMIN_EMAIL) {
+      document.getElementById("adminPassword").value = "";
+    }
+  });
+
+  async function loadPublicProducts() {
+    if (!supabase) return;
+    const { data, error } = await supabase
+      .from("products")
+      .select("*")
+      .order("created_at", { ascending: false });
+    if (!error && data && data.length) {
+      products = data.map(product => ({
+        id: product.id,
+        name: product.name,
+        category: product.category,
+        price: product.price,
+        label: product.label || "",
+        description: product.description || "",
+        image: product.image
+      }));
+      renderProducts();
+    }
+  }
+
+  loadPublicProducts();
   document.getElementById("checkoutModal").close();
   cart = [];
   updateCart();
@@ -193,7 +310,7 @@ document.querySelector(".announcement button").addEventListener("click", () => d
 
 document.querySelector('a[href="#admin"]').addEventListener("click", event => {
   event.preventDefault();
-  document.getElementById("adminModal").showModal();
+  openAdminLogin();
 });
 document.getElementById("closeAdmin").addEventListener("click", () => document.getElementById("adminModal").close());
 
@@ -242,6 +359,18 @@ document.getElementById("addProductButton").addEventListener("click", () => {
       description
     });
     localStorage.setItem("hamprrProducts", JSON.stringify(products));
+    if (supabase) {
+      supabase.from("products").insert({
+        name,
+        price,
+        label: "New",
+        category,
+        image: image || "https://images.unsplash.com/photo-1549465220-1a8b9238cd48?auto=format&fit=crop&w=900&q=85",
+        description
+      }).then(({ error }) => {
+        if (error) alert(`Product could not be saved securely: ${error.message}`);
+      });
+    }
     renderProducts(category);
     document.querySelectorAll(".pill").forEach(pill => {
       pill.classList.toggle("active", pill.dataset.category === category);

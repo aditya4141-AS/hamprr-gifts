@@ -144,10 +144,10 @@
     <button class="modal-close" id="closeAccount">&times;</button>
     <div class="account-tabs"><button class="active" data-account-tab="login">Login</button><button data-account-tab="orders">My orders</button><button data-account-tab="tracking">Tracking</button></div>
     <div class="account-panel active" id="login">
-      <h2>Welcome back</h2>
-      <label>Email address<input type="email" placeholder="you@example.com"></label>
-      <label>Password<input type="password" placeholder="••••••••"></label>
-      <button class="primary-button">Login</button>
+      <h2>Admin login</h2>
+      <label>Email address<input id="adminEmail" type="email" placeholder="admin@example.com" autocomplete="username"></label>
+      <label>Password<input id="adminPassword" type="password" placeholder="••••••••" autocomplete="current-password"></label>
+      <button class="primary-button" id="adminLoginButton">Secure login</button>
     </div>
     <div class="account-panel" id="orders"><h2>My orders</h2><p>No orders yet. Your first gift story starts here.</p></div>
     <div class="account-panel" id="tracking"><h2>Track your order</h2><label>Order number<input type="text" placeholder="HAM-10482"></label><button class="primary-button">Track order</button></div>
@@ -190,6 +190,7 @@
       <section class="admin-panel" id="admin-customers"><p class="eyebrow coral">Customer details</p><h2>Customers</h2><div class="admin-table" id="adminCustomers"><p>No customer records yet.</p></div></section>
     </div>
   </dialog>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="script.js"></script>
 </body>
 </html>
