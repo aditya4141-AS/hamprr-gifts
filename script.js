@@ -1,7 +1,65 @@
 const SUPABASE_URL = "https://jcgnyxwkjrvvwxitklsw.supabase.co";
 const SUPABASE_PUBLISHABLE_KEY = "sb_publishable_2v8ZSGXU0kpC2Bmot6xTBA_D8RqqQWL";
 const ADMIN_EMAIL = "trendora4441@gmail.com";
-const hamprrClient = window.supabase?.createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY);
+const hamprrSessionKey = "hamprrAdminSession";
+function hamprrSession() {
+  try { return JSON.parse(localStorage.getItem(hamprrSessionKey) || "null"); } catch { return null; }
+}
+const hamprrClient = {
+  auth: {
+    async getSession() {
+      const session = hamprrSession();
+      return { data: { session } };
+    },
+    async signInWithPassword({ email, password }) {
+      const response = await fetch(`${SUPABASE_URL}/auth/v1/token?grant_type=password`, {
+        method: "POST",
+        headers: { "apikey": SUPABASE_PUBLISHABLE_KEY, "Content-Type": "application/json" },
+        body: JSON.stringify({ email, password })
+      });
+      const data = await response.json();
+      if (!response.ok) return { data: null, error: data };
+      localStorage.setItem(hamprrSessionKey, JSON.stringify(data));
+      return { data: { user: data.user }, error: null };
+    },
+    async signOut() {
+      localStorage.removeItem(hamprrSessionKey);
+      return { error: null };
+    }
+  },
+  from(table) {
+    return {
+      insert(payload) {
+        const session = hamprrSession();
+        return fetch(`${SUPABASE_URL}/rest/v1/${table}`, {
+          method: "POST",
+          headers: {
+            "apikey": SUPABASE_PUBLISHABLE_KEY,
+            "Authorization": `Bearer ${session?.access_token || SUPABASE_PUBLISHABLE_KEY}`,
+            "Content-Type": "application/json",
+            "Prefer": "return=minimal"
+          },
+          body: JSON.stringify(payload)
+        }).then(async response => ({ error: response.ok ? null : await response.json() }));
+      },
+      select(columns = "*") {
+        let url = `${SUPABASE_URL}/rest/v1/${table}?select=${encodeURIComponent(columns)}`;
+        const session = hamprrSession();
+        return {
+          order(column, options) {
+            url += `&order=${encodeURIComponent(column)}.${options?.ascending === false ? "desc" : "asc"}`;
+            return fetch(url, {
+              headers: {
+                "apikey": SUPABASE_PUBLISHABLE_KEY,
+                "Authorization": `Bearer ${session?.access_token || SUPABASE_PUBLISHABLE_KEY}`
+              }
+            }).then(async response => ({ data: response.ok ? await response.json() : null, error: response.ok ? null : await response.json() }));
+          }
+        };
+      }
+    };
+  }
+};
 
 let products = JSON.parse(localStorage.getItem("hamprrProducts") || "null") || [
   { id: 1, name: "The Birthday Bliss", category: "birthday", price: 1899, label: "Bestseller", image: "https://images.unsplash.com/photo-1513885535751-8b9238bd345a?auto=format&fit=crop&w=900&q=85", description: "A joyful celebration box with gourmet bites, a scented candle, a keepsake card and birthday surprises." },
